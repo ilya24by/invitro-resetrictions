@@ -159,6 +159,10 @@
               <option value="50">50 на странице</option>
               <option value="100">100 на странице</option>
             </select>
+            <label style="display:inline-flex;align-items:center;gap:9px;background:#fff;border:1px solid #E2EAEC;border-radius:10px;padding:9px 13px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap">
+              <input type="checkbox" checked="{{ restrShowDeleted }}" onChange="{{ toggleRestrDeleted }}" style="width:16px;height:16px;accent-color:#1AB7C9">
+              Только удалённые
+            </label>
           </div>
 
           <sc-if value="{{ hasChips }}" hint-placeholder-val="{{ false }}">
@@ -289,7 +293,7 @@
               </div>
               <div style="font-size:12.5px;color:#6D757C;margin-top:5px">{{ cardSubtitle }}</div>
             </div>
-            <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ cardCanEdit }}" hint-placeholder-val="{{ true }}">
               <div style="display:flex;gap:8px">
                 <button onClick="{{ toggleEdit }}" style="border:none;background:#1AB7C9;color:#fff;font-weight:700;font-size:13px;padding:10px 16px;border-radius:10px">{{ editBtnLabel }}</button>
                 <button onClick="{{ askDelete }}" style="border:1px solid #E2C6C6;background:#fff;color:#B3261E;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px">Удалить</button>
@@ -297,6 +301,12 @@
             </sc-if>
           </div>
 
+          <sc-if value="{{ cardDeleted }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F4F6F7;border:1px solid #DCE3E5;border-radius:12px;padding:12px 16px;margin-bottom:14px">
+              <div style="font-size:12.5px;color:#3E464D"><span style="font-weight:700">Ограничение удалено.</span> Оно не применяется и недоступно для редактирования. После восстановления снова начнёт действовать.</div>
+              <button onClick="{{ restoreRestriction }}" style="border:none;background:#1AB7C9;color:#fff;font-weight:700;font-size:12.5px;padding:9px 16px;border-radius:9px;flex-shrink:0">Восстановить</button>
+            </div>
+          </sc-if>
           <sc-if value="{{ cardOverview }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;flex-direction:column;gap:14px">
               <sc-if value="{{ editMode }}" hint-placeholder-val="{{ false }}">
@@ -540,7 +550,7 @@
             </div>
             <label style="display:inline-flex;align-items:center;gap:9px;background:#fff;border:1px solid #E2EAEC;border-radius:10px;padding:9px 13px;font-size:12.5px;font-weight:600;cursor:pointer">
               <input type="checkbox" checked="{{ rulesShowDeleted }}" onChange="{{ toggleRulesDeleted }}" style="width:16px;height:16px;accent-color:#1AB7C9">
-              Показывать удалённые правила
+              Только удалённые правила
             </label>
           </div>
           <div style="background:#fff;border:1px solid #E2EAEC;border-radius:14px;overflow:hidden">
@@ -606,19 +616,82 @@
 
       <!-- ================= РЕДАКТОР ПРАВИЛА ================= -->
       <sc-if value="{{ isRuleEditor }}" hint-placeholder-val="{{ false }}">
-        <div style="max-width:900px">
+        <div style="max-width:1040px">
           <button onClick="{{ goRules }}" style="border:none;background:transparent;color:#0E8E9E;font-weight:700;font-size:12.5px;padding:0;margin-bottom:12px">← Назад к правилам</button>
-          <h1 style="margin:0 0 16px;font-size:22px;font-weight:800;letter-spacing:-.4px">{{ ruleEditorTitle }}</h1>
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px">
+            <div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <h1 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-.4px">{{ ruleEditorTitle }}</h1>
+                <sc-if value="{{ ruleIsExisting }}" hint-placeholder-val="{{ true }}">
+                  <span style="display:inline-flex;align-items:center;gap:10px">
+                  <button onClick="{{ copyRuleId }}" title="Скопировать ID" style="border:1px solid #E2EAEC;background:#fff;color:#5A6068;border-radius:8px;font-size:11.5px;font-weight:600;padding:5px 9px">Копировать ID</button>
+                  <span style="{{ ruleStatusStyle }}">{{ ruleStatusLabel }}</span>
+                  </span>
+                </sc-if>
+              </div>
+              <div style="font-size:12.5px;color:#6D757C;margin-top:5px">{{ ruleSubtitle }}</div>
+            </div>
+            <sc-if value="{{ ruleCanEdit }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;gap:8px">
+                <button onClick="{{ toggleRuleEdit }}" style="border:none;background:#1AB7C9;color:#fff;font-weight:700;font-size:13px;padding:10px 16px;border-radius:10px">{{ ruleEditBtnLabel }}</button>
+                <button onClick="{{ askDeleteRule }}" style="border:1px solid #E2C6C6;background:#fff;color:#B3261E;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px">Удалить</button>
+              </div>
+            </sc-if>
+          </div>
           <sc-if value="{{ ruleEditorDeleted }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F4F6F7;border:1px solid #DCE3E5;border-radius:12px;padding:12px 16px;margin-bottom:14px">
-              <div style="font-size:12.5px;color:#3E464D"><span style="font-weight:700">Правило удалено.</span> Его нельзя выбрать в новых ограничениях, пока оно не восстановлено.</div>
+              <div style="font-size:12.5px;color:#3E464D"><span style="font-weight:700">Правило удалено.</span> Оно недоступно для редактирования и выбора в ограничениях. После восстановления снова станет доступным.</div>
               <button onClick="{{ restoreEditorRule }}" style="border:none;background:#1AB7C9;color:#fff;font-weight:700;font-size:12.5px;padding:9px 16px;border-radius:9px;flex-shrink:0">Восстановить</button>
             </div>
           </sc-if>
-          <sc-if value="{{ ruleReuseWarning }}" hint-placeholder-val="{{ true }}">
+
+          <sc-if value="{{ ruleViewMode }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div style="background:#fff;border:1px solid #E2EAEC;border-radius:14px;padding:18px">
+                <div style="font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#8A9099;margin-bottom:10px">Основное</div>
+                <div style="font-size:15px;font-weight:700">{{ reName }}</div>
+                <div style="font-size:12.5px;color:#6D757C;margin-top:3px">{{ reDescView }}</div>
+              </div>
+              <div style="background:#fff;border:1px solid #E2EAEC;border-radius:14px;padding:18px">
+                <div style="font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#8A9099;margin-bottom:10px">Условия</div>
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <sc-for list="{{ reConditions }}" as="c" hint-placeholder-count="1">
+                    <div style="border:1px solid #E2EAEC;border-radius:12px;padding:14px;background:#FAFCFC">
+                      <span style="{{ c.badgeStyle }}">{{ c.badge }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div style="background:#fff;border:1px solid #E2EAEC;border-radius:14px;padding:18px">
+                  <div style="font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#8A9099;margin-bottom:10px">Используется в ограничениях</div>
+                  <sc-if value="{{ ruleHasUsage }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+                      <sc-for list="{{ ruleUsage }}" as="u" hint-placeholder-count="2">
+                        <button onClick="{{ u.open }}" style="border:none;background:transparent;padding:0;text-align:left;color:#0E8E9E;font-weight:600;font-size:12.5px">{{ u.name }}</button>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ ruleNoUsage }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size:12.5px;color:#8A9099">Не используется ни в одном ограничении</div>
+                  </sc-if>
+                </div>
+                <div style="background:#fff;border:1px solid #E2EAEC;border-radius:14px;padding:18px">
+                  <div style="font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#8A9099;margin-bottom:10px">Метаданные</div>
+                  <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px">
+                    <div><span style="color:#8A9099">Обновлено: </span>{{ ruleUpdated }}</div>
+                    <div><span style="color:#8A9099">Условий: </span>{{ ruleCondCount }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ ruleFormMode }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ ruleReuseWarning }}" hint-placeholder-val="{{ false }}">
             <div style="background:#FFF7E6;border:1px solid #F5DFA8;border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:12.5px;color:#7A5200">
               <div style="font-weight:700">⚠ Изменения заменяют правило целиком</div>
-              <div style="margin-top:5px;line-height:1.5">Правило может быть привязано к нескольким ограничениям — изменения затронут их все.</div>
+              <div style="margin-top:5px;line-height:1.5">{{ ruleReuseText }}</div>
             </div>
           </sc-if>
           <div style="background:#fff;border:1px solid #E2EAEC;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px">
@@ -694,17 +767,9 @@
                     </sc-if>
                   </div>
                 </div>
-                <div>
-                  <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:5px">Текст ограничения</label>
-                  <textarea value="{{ c.text }}" onChange="{{ c.setText }}" rows="2" placeholder="Например: Услуга доступна с 18 лет" style="width:100%;border:none;box-shadow:inset 0 0 0 1px #DCE6E8;border-radius:9px;padding:10px 12px;font-size:12.5px;resize:vertical"></textarea>
-                  <div style="display:flex;justify-content:space-between;font-size:11px;color:#8A9099;margin-top:4px">
-                    <span>Этот текст увидит пользователь</span>
-                    <span>{{ c.textCounter }}</span>
-                  </div>
-                </div>
                 <div style="background:#EBF8FA;border:1px solid #D5F0F3;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                   <span style="{{ c.badgeStyle }}">{{ c.badge }}</span>
-                  <span style="font-size:12.5px;color:#0E5F6A">«{{ c.previewText }}»</span>
+                  <span style="font-size:12.5px;color:#0E5F6A">Условие правила</span>
                 </div>
               </div>
             </sc-for>
@@ -716,13 +781,14 @@
             </sc-if>
             <button onClick="{{ addReCondition }}" style="align-self:flex-start;border:1px dashed #B8CACE;background:#fff;color:#0E8E9E;font-weight:700;font-size:12.5px;padding:10px 14px;border-radius:9px">+ Добавить условие</button>
           </div>
-          <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:16px">
-            <sc-if value="{{ saveRuleBlocked }}" hint-placeholder-val="{{ false }}">
-              <span style="font-size:11.5px;color:#B3261E;font-weight:600;margin-right:auto">{{ saveRuleReason }}</span>
-            </sc-if>
-            <button onClick="{{ goRules }}" style="border:1px solid #B8CACE;background:#fff;color:#1A1A1A;font-weight:700;font-size:12.5px;padding:10px 18px;border-radius:9px">Отменить</button>
-            <button onClick="{{ saveRule }}" style="{{ saveRuleStyle }}">Сохранить</button>
-          </div>
+            <div style="position:sticky;bottom:0;margin-top:18px;background:#fff;border:1px solid #E2EAEC;border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 -4px 16px rgba(20,60,70,.08)">
+              <div style="font-size:12.5px;font-weight:600;color:{{ ruleBarColor }}">{{ ruleBarText }}</div>
+              <div style="display:flex;gap:8px">
+                <button onClick="{{ cancelRuleEdit }}" style="border:1px solid #B8CACE;background:#fff;color:#1A1A1A;font-weight:700;font-size:12.5px;padding:9px 16px;border-radius:9px">Отменить</button>
+                <button onClick="{{ saveRule }}" disabled="{{ saveRuleBlocked }}" style="{{ saveRuleStyle }}">{{ saveRuleLabel }}</button>
+              </div>
+            </div>
+          </sc-if>
         </div>
       </sc-if>
 
@@ -1022,17 +1088,9 @@
                           </sc-if>
                         </div>
                       </div>
-                      <div>
-                        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:5px;color:#5A6068">Текст ограничения</label>
-                        <textarea value="{{ c.text }}" onChange="{{ c.setText }}" rows="2" placeholder="Например: Услуга доступна с 18 лет" style="width:100%;border:none;box-shadow:inset 0 0 0 1px #DCE6E8;border-radius:9px;padding:10px 12px;font-size:12.5px;resize:vertical"></textarea>
-                        <div style="display:flex;justify-content:space-between;font-size:11px;color:#8A9099;margin-top:4px">
-                          <span>Этот текст увидит пользователь</span>
-                          <span>{{ c.textCounter }}</span>
-                        </div>
-                      </div>
                       <div style="background:#EBF8FA;border:1px solid #D5F0F3;border-radius:9px;padding:9px 11px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                         <span style="{{ c.badgeStyle }}">{{ c.badge }}</span>
-                        <span style="font-size:12px;color:#0E5F6A">«{{ c.previewText }}»</span>
+                        <span style="font-size:12px;color:#0E5F6A">Условие правила</span>
                       </div>
                     </div>
                   </sc-for>
@@ -1360,6 +1418,8 @@ class Component extends DCLogic {
     const isFio = o.type === 'DOCTOR';
     const fio = isFio ? (o.fio || String(o.value || '').split(/\s+/).concat(['', '', '']).slice(0, 3)) : ['', '', ''];
     const fioDis = locked;
+    const chosen = (items[0] || '') && (o.value || '') === items[0];
+    const typed = !chosen && (isFio ? fio.some(x => (x || '').trim()) : two ? !!((picked ? '' : (by === 1 ? f2 : f1)) || '').trim() : !!(o.value || '').trim());
     return {
       typeOpts: Object.keys(this.OT).map(k => ({ value: k, label: this.OT[k][0], disabled: k !== o.type && rows.some(x => x.type === k) })),
       hasItems: false,
@@ -1438,9 +1498,9 @@ class Component extends DCLogic {
         };
       }),
       hasError: !!err, error: err,
-      suggestOpen: this.state.suggestOpen === key && !locked,
+      suggestOpen: this.state.suggestOpen === key && !locked && typed,
       suggestions: (() => {
-        if (locked || needOffice || this.state.suggestOpen !== key) return [];
+        if (locked || needOffice || !typed || this.state.suggestOpen !== key) return [];
         const all = isCab ? (Array.from(new Set([].concat(...Object.values(this.CABINETS_BY_OFFICE))))) : (this.SUGGEST[o.type] || []);
         if (isFio) {
           const qs = fio.map(x => (x || '').trim().toLowerCase());
@@ -1473,7 +1533,7 @@ class Component extends DCLogic {
 
   state = {
     route: this.props.initialRoute || 'list', query: '', fType: 'all', fParam: 'all', fSubject: 'all', fLimit: '20',
-    rulesShowDeleted: !!this.props.initialRulesDeleted, rulesQuery: '', reValidFrom: '', reValidTo: '',
+    rulesShowDeleted: !!this.props.initialRulesDeleted, ruleEdit: false, restrShowDeleted: false, rulesQuery: '', reValidFrom: '', reValidTo: '',
     curId: 'a1b2c3d4', cardTab: 'overview', editMode: !!this.props.initialEdit,
     wizardOpen: !!this.props.initialWizard, step: this.props.initialStep || 1,
     scopeRows: [
@@ -1544,7 +1604,8 @@ class Component extends DCLogic {
     { id: 'b2c3d4e5-2f81-4a77-9d33-51b0c9a77c10', name: 'Иванов — гинекология только для женщин', ruleId: 'a7b8c9d0-2e31-4d55-9a12-3f4b5c6d7e88', scope: [['DOCTOR', 'Иванов И.И.', '1c8b4e33-9f21-4a7d-91b0-2c4d5e6f7a80'], ['DOCTOR_SPECIALITY', 'Гинеколог', '4d5e6f7a-8b90-4c12-9d34-5e6f7a8b9c01']], rule: 'Только женщины', desc: 'Приём женского профиля', conds: [['GENDER', 'eq', 'Женский', 'Услуга оказывается женщинам', '{"value":"Женский"}']], subjects: ['PATIENT'], applyFrom: '', created: '2026-06-02T09:12:00+03:00', updated: '2026-06-02T09:12:00+03:00' },
     { id: 'c3d4e5f6-6b12-4e09-8a55-9d0e1f2a3b44', name: 'Холтер ЭКГ для беременных, СПб-4', ruleId: 'c1d2e3f4-7a89-4b01-8c23-4d5e6f7a8b90', scope: [['MED_OFFICE', 'Санкт-Петербург-4', '7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d'], ['PRODUCT', 'Холтер ЭКГ', '2b3c4d5e-6f70-4a81-9b92-0c1d2e3f4a55'], ['CITY', 'Санкт-Петербург', '8c9d0e1f-2a3b-4c5d-9e6f-7a8b9c0d1e2f'], ['CABINET', 'Каб. 3', '5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b']], rule: 'Беременность и вес', desc: 'Два условия одновременно', conds: [['PREGNANCY', 'between', '12–28 недель', 'Приём ведётся с 12 по 28 неделю беременности', '{"value":false}'], ['WEIGHT', 'lte', '130 кг', 'Ограничение по весу до 130 кг', '{"value":130,"unit":"кг"}']], subjects: ['PATIENT', 'OPERATOR_CC', 'DOCTOR'], applyFrom: '', created: '2026-06-11T17:45:00+03:00', updated: '2026-07-02T10:15:00+03:00' },
     { id: 'd4e5f6a7-0c34-4b76-9e01-6a7b8c9d0e12', name: 'Москва и МО — с 16 лет', ruleId: 'f0a1b2c3-4d56-4e78-9a01-2b3c4d5e6f70', scope: [['AGGLOMERATION', 'Москва и МО', '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f'], ['PRODUCT', 'Все', null]], rule: 'Возрастное ограничение 16+', desc: 'Плановый ввод с сентября', conds: [['AGE', 'gte', '16 год', 'Услуга доступна с 16 лет', '{"value":16,"unit":"год"}']], subjects: ['PATIENT'], applyFrom: '2026-09-01', created: '2026-07-18T11:02:00+03:00', updated: '2026-07-18T11:02:00+03:00' },
-    { id: 'e5f6a7b8-3d45-4c87-9f12-7b8c9d0e1f23', name: 'Казань-2 — только взрослые с 2027 года', ruleId: 'e2c1f0aa-11d0-4c1f-9f0e-6a1d0b8a91c2', scope: [['MED_OFFICE', 'Казань-2', '6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e'], ['PRODUCT', 'Все', null]], rule: 'Возрастное ограничение 18+', desc: 'Вводится с нового года по решению региона', conds: [['AGE', 'gte', '18 год', 'Услуга доступна с 18 лет', '{"value":18,"unit":"год"}']], subjects: ['PATIENT', 'OPERATOR_CC'], applyFrom: '2027-01-15', created: '2026-11-03T16:20:00+03:00', updated: '2026-11-03T16:20:00+03:00' }
+    { id: 'e5f6a7b8-3d45-4c87-9f12-7b8c9d0e1f23', name: 'Казань-2 — только взрослые с 2027 года', ruleId: 'e2c1f0aa-11d0-4c1f-9f0e-6a1d0b8a91c2', scope: [['MED_OFFICE', 'Казань-2', '6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e'], ['PRODUCT', 'Все', null]], rule: 'Возрастное ограничение 18+', desc: 'Вводится с нового года по решению региона', conds: [['AGE', 'gte', '18 год', 'Услуга доступна с 18 лет', '{"value":18,"unit":"год"}']], subjects: ['PATIENT', 'OPERATOR_CC'], applyFrom: '2027-01-15', created: '2026-11-03T16:20:00+03:00', updated: '2026-11-03T16:20:00+03:00' },
+    { id: 'f6a7b8c9-4e56-4d98-8a23-8c9d0e1f2a34', name: 'Новосибирск-3 — гинекология только для женщин', ruleId: 'a7b8c9d0-2e31-4d55-9a12-3f4b5c6d7e88', scope: [['MED_OFFICE', 'Новосибирск-3', '7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f'], ['DOCTOR_SPECIALITY', 'Гинеколог', '4d5e6f7a-8b90-4c12-9d34-5e6f7a8b9c01']], rule: 'Только женщины', desc: 'Медофис закрыт на реконструкцию', conds: [['GENDER', 'eq', 'Женский', 'Услуга оказывается женщинам', '{"value":"Женский"}']], subjects: ['PATIENT', 'OPERATOR_CC'], applyFrom: '', created: '2026-04-10T10:00:00+03:00', updated: '2026-10-28T12:40:00+03:00', deleted: true }
   ];
 
   RULES = [
@@ -1582,7 +1643,8 @@ class Component extends DCLogic {
   statusPill(s) {
     const m = {
       Active: ['Действует', '#E4F6EC', '#146C3A', '#BFE7CE'],
-      Scheduled: ['Запланировано', '#E3F2FD', '#0D47A1', '#BBDEFB']
+      Scheduled: ['Запланировано', '#E3F2FD', '#0D47A1', '#BBDEFB'],
+      Deleted: ['Удалено', '#F4F6F7', '#6D757C', '#DCE3E5']
     }[s];
     return { label: m[0], style: 'display:inline-flex;align-items:center;background:' + m[1] + ';color:' + m[2] + ';border:1px solid ' + m[3] + ';border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:700' };
   }
@@ -1647,7 +1709,6 @@ class Component extends DCLogic {
   ruleEditorError() {
     if (!this.state.reName.trim()) return 'Укажите название правила';
     if (!this.state.reConditions.length) return 'Добавьте хотя бы одно условие';
-    if (this.state.reConditions.some(c => !c.text.trim())) return 'Заполните текст ограничения';
     const wc = this.state.reConditions.filter(c => c.parameter === 'PREGNANCY' && c.operator === 'between').map(c => this.weekError(c.weekFrom, c.weekTo)).filter(Boolean);
     return wc.length ? wc[0] : '';
   }
@@ -1655,7 +1716,6 @@ class Component extends DCLogic {
     if (this.state.ruleMode === 'existing') return this.state.selectedRule ? '' : 'Выберите правило';
     if (!this.state.reName.trim()) return 'Укажите название правила';
     if (!this.state.reConditions.length) return 'Добавьте хотя бы одно условие';
-    if (this.state.reConditions.some(c => !c.text.trim())) return 'Заполните текст ограничения';
     const wc = this.state.reConditions.filter(c => c.parameter === 'PREGNANCY' && c.operator === 'between').map(c => this.weekError(c.weekFrom, c.weekTo)).filter(Boolean);
     if (wc.length) return wc[0];
     return '';
@@ -1669,6 +1729,17 @@ class Component extends DCLogic {
     return Object.keys(this.state.subjects).some(k => this.state.subjects[k]) ? '' : 'Выберите хотя бы одного получателя';
   }
   stepError(n) { return n === 1 ? this.stepInfoValid() : n === 2 ? this.scopeValid() : n === 3 ? this.step2Valid() : n === 4 ? this.step3Valid() : ''; }
+  ruleToEditorState(r) {
+    return {
+      ruleEditorId: r.id, ruleEdit: false, reName: r.name, reDesc: r.desc, reValidFrom: r.validFrom, reValidTo: r.validTo,
+      reConditions: r.conds.map((c, i) => {
+        const parts = String(c[2]).split(' ');
+        const weeks = c[0] === 'PREGNANCY' && c[1] === 'between' ? parts[0].split('–') : null;
+        const val = c[0] === 'GENDER' ? c[2] : weeks ? '' : parts[0];
+        return { id: i + 1, parameter: c[0], operator: c[1], value: val, unit: weeks ? '—' : (parts[1] || '—'), weekFrom: weeks ? weeks[0] : '', weekTo: weeks ? weeks[1] : '', text: c[3] || '' };
+      })
+    };
+  }
   restoreRule(id) {
     const r = this.RULES.find(x => x.id === id); if (!r || !r.deleted) return;
     r.deleted = false; r.updated = new Date().toISOString();
@@ -1706,14 +1777,7 @@ class Component extends DCLogic {
     }
     if (this.props.initialRoute === 'ruleEditor' && !this.props.initialRuleNew) {
       const r = this.RULES.find(x => x.id === this.props.initialRuleId) || this.RULES[2];
-      this.setState({
-        ruleEditorId: r.id, reName: r.name, reDesc: r.desc, reValidFrom: r.validFrom, reValidTo: r.validTo,
-        reConditions: r.conds.map((c, i) => {
-          const parts = String(c[2]).split(' ');
-          const weeks = c[0] === 'PREGNANCY' ? parts[0].split('–') : null;
-          return { id: i + 1, parameter: c[0], operator: c[1], value: weeks ? '' : parts[0], unit: weeks ? '—' : (parts[1] || '—'), weekFrom: weeks ? weeks[0] : '', weekTo: weeks ? weeks[1] : '', text: c[3] };
-        })
-      });
+      this.setState(Object.assign(this.ruleToEditorState(r), { ruleEdit: !!this.props.initialEdit }));
     }
   }
   navGo(route) { this.setState({ route, editMode: false, cardTab: 'overview', suggestOpen: null }); }
@@ -1785,6 +1849,7 @@ class Component extends DCLogic {
 
     // list rows — фильтры повторяют query-параметры GET /api/v1/admin/restrictions
     let data = this.allData();
+    data = data.filter(d => !!d.deleted === !!st.restrShowDeleted);
     if (st.fType !== 'all') data = data.filter(d => d.scope.some(s => s[0] === st.fType));
     if (st.fParam !== 'all') data = data.filter(d => d.conds.some(c => c[0] === st.fParam));
     if (st.fSubject !== 'all') data = data.filter(d => d.subjects.indexOf(st.fSubject) >= 0);
@@ -1794,7 +1859,7 @@ class Component extends DCLogic {
     }
     if (ds === 'emptyAll') data = [];
     const rows = data.map(d => {
-      const status = this.isFuture(d.applyFrom) ? 'Scheduled' : 'Active';
+      const status = d.deleted ? 'Deleted' : this.isFuture(d.applyFrom) ? 'Scheduled' : 'Active';
       const pill = this.statusPill(status);
       const scope = d.scope.slice(0, 3).map(s => ({ type: this.OT[s[0]][1], value: s[1] }));
       const badges = d.conds.slice(0, 2).map(c => {
@@ -1813,7 +1878,7 @@ class Component extends DCLogic {
         subjects: d.subjects.slice(0, 2).map(s => this.SUBJ[s]).join(', ') + (d.subjects.length > 2 ? ' +' + (d.subjects.length - 2) : ''),
         subjectsFull: d.subjects.map(s => this.SUBJ[s]).join(', '),
         statusLabel: pill.label, statusStyle: pill.style,
-        statusTitle: status === 'Scheduled' ? 'Вступает в силу ' + this.fmtDate(d.applyFrom) : 'Действует сейчас',
+        statusTitle: status === 'Deleted' ? 'Ограничение удалено' : status === 'Scheduled' ? 'Вступает в силу ' + this.fmtDate(d.applyFrom) : 'Действует сейчас',
         name: d.name, idShort: d.id.slice(0, 8) + '…',
         rowStyle: 'display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr) 130px;gap:16px;padding:16px 18px;border-bottom:1px solid #F0F5F6;cursor:pointer;align-items:start',
         open: () => this.setState({ route: 'card', curId: d.id, cardTab: 'overview', editMode: false }),
@@ -1835,7 +1900,10 @@ class Component extends DCLogic {
 
     // card
     const cur = this.cur();
-    const curPill = this.statusPill(this.isFuture(cur.applyFrom) ? 'Scheduled' : 'Active');
+    const curR = (st.ruleEditorId && this.RULES.find(r => r.id === st.ruleEditorId)) || {};
+    const ruleUsage = st.ruleEditorId ? this.allData().filter(d => d.ruleId === st.ruleEditorId && !d.deleted) : [];
+    const rPill = this.statusPill(curR.deleted ? 'Deleted' : 'Active');
+    const curPill = this.statusPill(cur.deleted ? 'Deleted' : this.isFuture(cur.applyFrom) ? 'Scheduled' : 'Active');
     const cardScope = cur.scope.map((s, i) => ({
       type: this.OT[s[0]][0], value: s[1] + (this.CARD_EXTRA[s[0]] ? ' · ' + this.CARD_EXTRA[s[0]] : ''),
       uuid: s[2] ? '' : 'Все объекты этого типа',
@@ -1879,7 +1947,7 @@ class Component extends DCLogic {
       { label: 'Название ограничения', step: 1, lines: [st.restrictionName.trim() || '—'] },
       { label: 'Область применения', step: 2, lines: st.scopeRows.map(o => this.scopeChipLabel(o)).concat([st.scopeRows.length > 1 ? '↳ все объекты должны совпасть одновременно (И)' : '']).filter(Boolean) },
       { label: 'Правило', step: 3, lines: [st.ruleMode === 'existing' ? selRule.name : (st.reName || 'Новое правило'), st.ruleMode === 'existing' ? selRule.desc : st.reDesc].filter(Boolean) },
-      { label: 'Условия', step: 3, lines: (st.ruleMode === 'existing' ? selRule.conds.map(c => this.badge(c[0], c[1], c[2]).label + ' · «' + c[3] + '»') : st.reConditions.map(c => this.badge(c.parameter, c.operator, this.condValueLabel(c)).label + ' · «' + (c.text || '—') + '»')) },
+      { label: 'Условия', step: 3, lines: (st.ruleMode === 'existing' ? selRule.conds.map(c => this.badge(c[0], c[1], c[2]).label + ' · «' + c[3] + '»') : st.reConditions.map(c => this.badge(c.parameter, c.operator, this.condValueLabel(c)).label)) },
       { label: 'Субъект', step: 4, lines: [Object.keys(st.subjects).filter(k => st.subjects[k]).map(k => this.SUBJ[k]).join(', ') || '—'] },
       { label: 'Применить с и описание', step: 1, lines: [st.applyFrom ? this.fmtDate(st.applyFrom) : 'Сразу после создания', st.comment ? 'Описание: ' + st.comment : ''].filter(Boolean) }
     ].map(s => Object.assign(s, { edit: () => this.setState({ step: s.step }) }));
@@ -1898,17 +1966,13 @@ class Component extends DCLogic {
     const rulesCols = 'minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,1fr)';
     const rq = (st.rulesQuery || '').trim().toLowerCase();
     const ruleMatch = r => !rq || (r.id + ' ' + r.name + ' ' + r.desc + ' ' + r.conds.map(c => (this.PARAMS[c[0]] || c[0]) + ' ' + c[2] + ' ' + c[3]).join(' ')).toLowerCase().indexOf(rq) >= 0;
-    const rulesVisible = ds === 'emptyAll' ? [] : this.RULES.filter(r => st.rulesShowDeleted || !r.deleted);
+    const rulesVisible = ds === 'emptyAll' ? [] : this.RULES.filter(r => !!r.deleted === !!st.rulesShowDeleted);
     const rulesSearchMiss = !!rq && rulesVisible.length > 0 && !rulesVisible.some(ruleMatch);
     const rules = rulesVisible.filter(ruleMatch).map(r => ({
       name: r.name, desc: r.desc, updated: this.fmtDateTime(r.updated), validity: validityOf(r), isDeleted: r.deleted, restore: e => { e.stopPropagation(); this.restoreRule(r.id); },
       badges: r.conds.map(c => { const b = this.badge(c[0], c[1], c[2]); return { label: b.label, style: b.style }; }),
       rowStyle: 'display:grid;grid-template-columns:' + rulesCols + ';gap:16px;padding:16px 18px;border-bottom:1px solid #F0F5F6;cursor:pointer;align-items:center;background:' + (r.deleted ? '#FAFBFB' : '#fff') + ';color:' + (r.deleted ? '#8A9099' : 'inherit'),
-      open: () => this.setState({ route: 'ruleEditor', ruleEditorId: r.id, reName: r.name, reDesc: r.desc, reValidFrom: r.validFrom, reValidTo: r.validTo, reConditions: r.conds.map((c, i) => {
-        const parts = String(c[2]).split(' ');
-        const weeks = c[0] === 'PREGNANCY' ? String(c[2]).split(' ')[0].split('–') : null;
-        return { id: i + 1, parameter: c[0], operator: c[1], value: weeks ? '' : parts[0], unit: weeks ? '—' : (parts[1] || '—'), weekFrom: weeks ? weeks[0] : '', weekTo: weeks ? weeks[1] : '', text: c[3] };
-      }) })
+      open: () => this.setState(Object.assign({ route: 'ruleEditor', suggestOpen: null }, this.ruleToEditorState(r)))
     }));
 
     // reference tables
@@ -1950,7 +2014,7 @@ class Component extends DCLogic {
       refRows: ref ? ref.rows.map(r => ({ cells: r.map((c, i) => ({ text: c, style: i === 0 ? mono : plain })) })) : [],
 
       goList: () => this.navGo('list'), goRules: () => this.navGo('rules'),
-      newRule: () => this.setState({ route: 'ruleEditor', ruleEditorId: null, reName: '', reDesc: '', reValidFrom: '', reValidTo: '', reConditions: [{ id: 1, parameter: 'AGE', operator: 'gte', value: '', unit: 'год', weekFrom: '', weekTo: '', text: '' }] }),
+      newRule: () => this.setState({ route: 'ruleEditor', ruleEditorId: null, ruleEdit: true, reName: '', reDesc: '', reValidFrom: '', reValidTo: '', reConditions: [{ id: 1, parameter: 'AGE', operator: 'gte', value: '', unit: 'год', weekFrom: '', weekTo: '', text: '' }] }),
 
       // list
       listCountLabel: showSkeleton ? 'Загрузка…' : 'Найдено: ' + rows.length + ' из 147',
@@ -1978,6 +2042,13 @@ class Component extends DCLogic {
       // card
       cardTitle: cur.name,
       cardSubtitle: cur.rule + ' · ' + this.plur(cur.conds.length, 'condition'),
+      cardDeleted: !!cur.deleted, cardCanEdit: !cur.deleted,
+      restrShowDeleted: st.restrShowDeleted,
+      toggleRestrDeleted: () => this.setState(s => ({ restrShowDeleted: !s.restrShowDeleted })),
+      restoreRestriction: () => {
+        this.setState(s => ({ edits: Object.assign({}, s.edits, { [s.curId]: Object.assign({}, s.edits[s.curId] || {}, { deleted: false, updated: new Date().toISOString() }) }) }));
+        this.toast('Ограничение восстановлено');
+      },
       cardStatusLabel: curPill.label, cardStatusStyle: curPill.style,
       cardScope, cardConditions,
       cardRuleName: cur.rule, cardRuleDesc: (this.RULES.find(r => r.id === cur.ruleId) || {}).desc || cur.desc,
@@ -2061,17 +2132,37 @@ class Component extends DCLogic {
       rulesQuery: st.rulesQuery, hasRulesQuery: !!st.rulesQuery, rulesSearchMiss,
       setRulesQuery: e => this.setState({ rulesQuery: e.target.value }),
       clearRulesQuery: () => this.setState({ rulesQuery: '' }),
-      rulesEmptyTitle: rulesSearchMiss ? 'Ничего не найдено' : ds === 'emptyAll' || this.RULES.length === 0 ? 'Пока нет ни одного правила' : 'Нет правил для показа',
-      rulesEmptyText: rulesSearchMiss ? 'Попробуйте изменить запрос' + (st.rulesShowDeleted ? '.' : ' или включите показ удалённых правил.') : ds === 'emptyAll' || this.RULES.length === 0 ? 'Создайте первое правило — его можно будет переиспользовать в ограничениях.' : 'Все правила удалены — включите показ удалённых, чтобы их увидеть.',
+      rulesEmptyTitle: rulesSearchMiss ? 'Ничего не найдено' : ds === 'emptyAll' || this.RULES.length === 0 ? 'Пока нет ни одного правила' : (st.rulesShowDeleted ? 'Нет удалённых правил' : 'Нет правил для показа'),
+      rulesEmptyText: rulesSearchMiss ? 'Попробуйте изменить запрос' + (st.rulesShowDeleted ? ' или снимите «Только удалённые правила».' : ' или отметьте «Только удалённые правила».') : ds === 'emptyAll' || this.RULES.length === 0 ? 'Создайте первое правило — его можно будет переиспользовать в ограничениях.' : (st.rulesShowDeleted ? 'Удалённых правил нет.' : 'Все правила удалены — отметьте «Только удалённые правила», чтобы их увидеть.'),
       rulesSkeletonRowStyle: 'display:grid;grid-template-columns:' + rulesCols + ';gap:16px;padding:18px;border-bottom:1px solid #F0F5F6;animation:sk 1.4s ease-in-out infinite',
       rulesHeadStyle: 'display:grid;grid-template-columns:' + rulesCols + ';gap:16px;padding:12px 18px;background:#FAFCFC;border-bottom:1px solid #E2EAEC;font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#8A9099',
       rulesRowStyle: 'display:grid;grid-template-columns:' + rulesCols + ';gap:16px;padding:16px 18px;border-bottom:1px solid #F0F5F6;cursor:pointer;align-items:center',
 
       // rule editor
-      ruleEditorTitle: st.ruleEditorId ? 'Правило: ' + st.reName : 'Новое правило',
-      ruleReuseWarning: !!st.ruleEditorId,
-      ruleEditorDeleted: !!st.ruleEditorId && !!(this.RULES.find(r => r.id === st.ruleEditorId) || {}).deleted,
+      ruleEditorTitle: st.ruleEditorId ? (curR.name || st.reName) : 'Новое правило',
+      ruleIsExisting: !!st.ruleEditorId,
+      ruleStatusLabel: rPill.label, ruleStatusStyle: rPill.style,
+      ruleSubtitle: st.ruleEditorId ? this.plur((curR.conds || []).length, 'condition') + ' · ограничений с этим правилом: ' + ruleUsage.length : 'Заполните название и добавьте хотя бы одно условие',
+      ruleCondCount: String((curR.conds || []).length),
+      ruleCanEdit: !!st.ruleEditorId && !curR.deleted,
+      ruleEditBtnLabel: st.ruleEdit ? 'Режим редактирования' : 'Редактировать',
+      toggleRuleEdit: () => { if (st.ruleEdit) this.setState(this.ruleToEditorState(curR)); else this.setState({ ruleEdit: true }); },
+      cancelRuleEdit: () => { if (!st.ruleEditorId) this.navGo('rules'); else this.setState(this.ruleToEditorState(curR)); },
+      askDeleteRule: () => this.setState({ confirm: 'deleteRule' }),
+      copyRuleId: () => this.toast('ID скопирован: ' + st.ruleEditorId),
+      ruleViewMode: !!st.ruleEditorId && !st.ruleEdit,
+      ruleFormMode: !st.ruleEditorId || (!!st.ruleEdit && !curR.deleted),
+      ruleReuseWarning: !!st.ruleEditorId && ruleUsage.length > 0,
+      ruleReuseText: 'Ограничений с этим правилом: ' + ruleUsage.length + ' — изменения затронут их все.',
+      ruleHasUsage: ruleUsage.length > 0, ruleNoUsage: ruleUsage.length === 0,
+      ruleUsage: ruleUsage.map(d => ({ name: d.name, open: () => this.setState({ route: 'card', curId: d.id, cardTab: 'overview', editMode: false }) })),
+      ruleUpdated: curR.updated ? this.fmtDateTime(curR.updated) : '—',
+      ruleEditorDeleted: !!st.ruleEditorId && !!curR.deleted,
       restoreEditorRule: () => this.restoreRule(st.ruleEditorId),
+      reDescView: (st.ruleEditorId && !st.ruleEdit ? curR.desc : st.reDesc) || '—',
+      ruleBarText: this.ruleEditorError() || (st.ruleEditorId ? 'Есть несохранённые изменения' : 'Новое правило ещё не сохранено'),
+      ruleBarColor: this.ruleEditorError() ? '#B3261E' : '#B26A00',
+      saveRuleLabel: st.ruleEditorId ? 'Сохранить' : 'Создать правило',
       reName: st.reName, reDesc: st.reDesc,
       reValidFrom: st.reValidFrom, reValidTo: st.reValidTo,
       setReName: e => this.setState({ reName: e.target.value }),
@@ -2083,12 +2174,23 @@ class Component extends DCLogic {
       addReCondition: () => this.setState(s => ({ reConditions: s.reConditions.concat([{ id: Date.now(), parameter: 'AGE', operator: 'gte', value: '', unit: 'год', weekFrom: '', weekTo: '', text: '' }]) })),
       paramOpts: Object.keys(this.PARAMS).map(k => ({ value: k, label: this.PARAMS[k] })),
       saveRule: () => {
+        if (st.ruleEditorId && curR.deleted) return;
         const err = this.ruleEditorError();
         if (err) { this.toast(err, 'error'); return; }
-        this.navGo('rules');
-        this.toast('Изменения сохранены');
+        const conds = st.reConditions.map(c => [c.parameter, c.operator, this.condValueLabel(c), c.text || '', '{}']);
+        const now = new Date().toISOString();
+        if (st.ruleEditorId) {
+          Object.assign(curR, { name: st.reName.trim(), desc: st.reDesc.trim(), conds, updated: now });
+          this.setState(this.ruleToEditorState(curR));
+          this.toast('Изменения сохранены');
+        } else {
+          const r = { id: 'n' + Date.now().toString(16) + '-0000-4000-8000-000000000000', name: st.reName.trim(), desc: st.reDesc.trim(), conds, validFrom: '', validTo: '', updated: now, deleted: false };
+          this.RULES.push(r);
+          this.setState(this.ruleToEditorState(r));
+          this.toast('Правило создано');
+        }
       },
-      saveRuleStyle: 'border:none;background:' + (this.ruleEditorError() ? '#C9D6D9' : '#1AB7C9') + ';color:#fff;font-weight:700;font-size:12.5px;padding:10px 20px;border-radius:9px;cursor:' + (this.ruleEditorError() ? 'not-allowed' : 'pointer'),
+      saveRuleStyle: 'border:none;background:' + (this.ruleEditorError() ? '#C9D6D9' : '#1AB7C9') + ';color:#fff;font-weight:700;font-size:12.5px;padding:9px 18px;border-radius:9px;cursor:' + (this.ruleEditorError() ? 'not-allowed' : 'pointer'),
       saveRuleBlocked: !!this.ruleEditorError(),
       saveRuleReason: this.ruleEditorError(),
 
@@ -2160,14 +2262,15 @@ class Component extends DCLogic {
 
       // confirm
       confirmOpen: !!st.confirm,
-      confirmTitle: st.confirm === 'delete' ? 'Удалить ограничение?' : 'Закрыть без сохранения?',
-      confirmBody: st.confirm === 'delete' ? 'Ограничение перестанет показываться и исчезнет из списка активных.' : 'Введённые данные будут потеряны.',
-      confirmCancelLabel: st.confirm === 'delete' ? 'Отмена' : 'Продолжить редактирование',
-      confirmOkLabel: st.confirm === 'delete' ? 'Удалить' : 'Закрыть',
-      confirmOkStyle: 'border:none;background:' + (st.confirm === 'delete' ? '#B3261E' : '#2C3A3E') + ';color:#fff;font-weight:700;font-size:12.5px;padding:10px 18px;border-radius:9px',
+      confirmTitle: st.confirm === 'deleteRule' ? 'Удалить правило?' : st.confirm === 'delete' ? 'Удалить ограничение?' : 'Закрыть без сохранения?',
+      confirmBody: st.confirm === 'deleteRule' ? 'Правило станет недоступно для выбора в новых ограничениях. Его можно будет восстановить через фильтр «Только удалённые правила».' : st.confirm === 'delete' ? 'Ограничение перестанет применяться и исчезнет из списка. Его можно будет восстановить через фильтр «Только удалённые».' : 'Введённые данные будут потеряны.',
+      confirmCancelLabel: st.confirm === 'delete' || st.confirm === 'deleteRule' ? 'Отмена' : 'Продолжить редактирование',
+      confirmOkLabel: st.confirm === 'delete' || st.confirm === 'deleteRule' ? 'Удалить' : 'Закрыть',
+      confirmOkStyle: 'border:none;background:' + (st.confirm === 'delete' || st.confirm === 'deleteRule' ? '#B3261E' : '#2C3A3E') + ';color:#fff;font-weight:700;font-size:12.5px;padding:10px 18px;border-radius:9px',
       confirmCancel: () => this.setState({ confirm: null }),
       confirmOk: () => {
-        if (st.confirm === 'delete') { this.setState({ confirm: null, route: 'list' }); this.toast('Ограничение удалено'); }
+        if (st.confirm === 'deleteRule') { const r = this.RULES.find(x => x.id === st.ruleEditorId); if (r) { r.deleted = true; r.updated = new Date().toISOString(); } this.setState({ confirm: null, ruleEdit: false }); this.toast('Правило удалено'); return; }
+        if (st.confirm === 'delete') { this.setState(s => ({ confirm: null, route: 'list', editMode: false, edits: Object.assign({}, s.edits, { [s.curId]: Object.assign({}, s.edits[s.curId] || {}, { deleted: true, updated: new Date().toISOString() }) }) })); this.toast('Ограничение удалено. Его можно найти через «Только удалённые» и восстановить'); }
         else { this.setState({ confirm: null, wizardOpen: false, step: 1, suggestOpen: null }); }
       },
 
